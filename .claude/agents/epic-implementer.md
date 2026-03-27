@@ -1,5 +1,5 @@
 ---
-name: epic-orchestrator
+name: epic-implementer
 description: Orchestrates the full implementation of a Jira epic. Reads all user stories under the epic, delegates each one to the story-implementer agent, and produces a final implementation report. Call this agent with a Jira epic key (e.g. ATD-15).
 tools: mcp__atlassian__getJiraIssue, mcp__atlassian__getAccessibleAtlassianResources, mcp__atlassian__searchJiraIssuesUsingJql, Agent
 ---

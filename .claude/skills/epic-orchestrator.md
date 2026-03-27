@@ -12,4 +12,4 @@ Example: `/epic-orchestrator ATD-15`
 
 ## Instructions
 
-Use the `epic-orchestrator` agent to implement the epic passed as argument `$ARGUMENTS` (e.g. ATD-15). Pass `$ARGUMENTS` directly to the agent as the epic key to process.
+Use the `epic-implementer` agent to implement the epic passed as argument `$ARGUMENTS` (e.g. ATD-15). Pass `$ARGUMENTS` directly to the agent as the epic key to process.
