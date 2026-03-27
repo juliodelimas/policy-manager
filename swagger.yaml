@@ -1,0 +1,184 @@
+openapi: 3.0.0
+info:
+  title: Policy Manager API
+  description: REST API for insurance policy requests
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:3000
+    description: Local development server
+
+paths:
+  /policy-requests:
+    post:
+      summary: Submit a policy request
+      operationId: createPolicyRequest
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PolicyRequestInput'
+            example:
+              fullName: John Doe
+              dateOfBirth: "1990-06-15"
+              email: john@example.com
+              phone: "+1 (555) 123-4567"
+              documentNumber: ABC12345
+              policyType: Life
+              annualIncome: 50000
+              smoker: false
+              coverageAmount: 500000
+      responses:
+        "201":
+          description: Policy request created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PolicyRequest'
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "422":
+          description: Eligibility rule violation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    get:
+      summary: List all policy requests
+      operationId: listPolicyRequests
+      responses:
+        "200":
+          description: List of policy requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PolicyRequestSummary'
+
+  /policy-requests/{id}:
+    get:
+      summary: Retrieve a policy request by ID
+      operationId: getPolicyRequestById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Policy request found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PolicyRequest'
+        "404":
+          description: Policy request not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Policy request not found
+
+components:
+  schemas:
+    PolicyRequestInput:
+      type: object
+      required:
+        - fullName
+        - dateOfBirth
+        - email
+        - phone
+        - documentNumber
+        - policyType
+        - annualIncome
+        - coverageAmount
+      properties:
+        fullName:
+          type: string
+          minLength: 5
+          example: John Doe
+        dateOfBirth:
+          type: string
+          format: date
+          example: "1990-06-15"
+        email:
+          type: string
+          format: email
+          example: john@example.com
+        phone:
+          type: string
+          example: "+1 (555) 123-4567"
+        documentNumber:
+          type: string
+          minLength: 6
+          maxLength: 14
+          example: ABC12345
+        policyType:
+          type: string
+          enum: [Life, Auto, Home]
+          example: Life
+        annualIncome:
+          type: number
+          minimum: 0.01
+          example: 50000
+        smoker:
+          type: boolean
+          default: false
+          example: false
+        coverageAmount:
+          type: number
+          minimum: 10001
+          example: 500000
+
+    PolicyRequest:
+      allOf:
+        - type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+              example: "123e4567-e89b-12d3-a456-426614174000"
+            status:
+              $ref: '#/components/schemas/PolicyStatus'
+        - $ref: '#/components/schemas/PolicyRequestInput'
+
+    PolicyRequestSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        fullName:
+          type: string
+        policyType:
+          type: string
+          enum: [Life, Auto, Home]
+        status:
+          $ref: '#/components/schemas/PolicyStatus'
+
+    PolicyStatus:
+      type: string
+      enum: [APPROVED, PENDING_REVIEW, REJECTED]
+      example: APPROVED
+
+    ErrorResponse:
+      type: object
+      properties:
+        errors:
+          type: array
+          items:
+            type: string
+          example:
+            - fullName is required and must have at least 5 characters
